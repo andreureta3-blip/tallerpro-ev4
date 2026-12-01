@@ -1,0 +1,35 @@
+from django.urls import path
+from django.contrib.auth import views as auth_views
+from . import views
+
+urlpatterns = [
+    path('login/', auth_views.LoginView.as_view(template_name='registration/login.html'), name='login'),
+    path('logout/', auth_views.LogoutView.as_view(), name='logout'),
+    path('', views.dashboard, name='dashboard'),
+    path('ordenes/', views.orden_lista, name='orden_lista'),
+    path('ordenes/nueva/', views.orden_crear, name='orden_crear'),
+    path('ordenes/<int:pk>/', views.orden_detalle, name='orden_detalle'),
+    path('ordenes/<int:pk>/editar/', views.orden_editar, name='orden_editar'),
+    path('ordenes/<int:pk>/estado/', views.orden_cambiar_estado, name='orden_cambiar_estado'),
+    path('ordenes/<int:pk>/eliminar/', views.orden_eliminar, name='orden_eliminar'),
+    path('seguimiento/<int:pk>/', views.seguimiento_publico, name='seguimiento_publico'),
+    path('clientes/', views.cliente_lista, name='cliente_lista'),
+    path('clientes/nuevo/', views.cliente_crear, name='cliente_crear'),
+    path('clientes/<int:pk>/editar/', views.cliente_editar, name='cliente_editar'),
+    path('clientes/<int:pk>/eliminar/', views.cliente_eliminar, name='cliente_eliminar'),
+    path('vehiculos/', views.vehiculo_lista, name='vehiculo_lista'),
+    path('vehiculos/nuevo/', views.vehiculo_crear, name='vehiculo_crear'),
+    path('vehiculos/<int:pk>/editar/', views.vehiculo_editar, name='vehiculo_editar'),
+    path('vehiculos/<int:pk>/eliminar/', views.vehiculo_eliminar, name='vehiculo_eliminar'),
+    path('repuestos/', views.repuesto_lista, name='repuesto_lista'),
+    path('repuestos/nuevo/', views.repuesto_crear, name='repuesto_crear'),
+    path('repuestos/<int:pk>/editar/', views.repuesto_editar, name='repuesto_editar'),
+    path('repuestos/<int:pk>/eliminar/', views.repuesto_eliminar, name='repuesto_eliminar'),
+    path('reportes/', views.reportes_ordenes, name='reportes_ordenes'),
+    path('historial/', views.historial_lista, name='historial_lista'),
+    path('perfil/', views.mi_perfil, name='mi_perfil'),
+    path('usuarios/', views.gestion_usuarios, name='gestion_usuarios'),
+    path('api/ordenes/', views.OrdenServicioAPIListCreate.as_view(), name='api_ordenes'),
+    path('api/vehiculos/', views.VehiculoAPIListCreate.as_view(), name='api_vehiculos'),
+    path('api/repuestos/', views.RepuestoAPIListCreate.as_view(), name='api_repuestos'),
+]

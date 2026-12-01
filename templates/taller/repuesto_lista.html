@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Inventario de Repuestos - TallerPro{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0">Inventario de Repuestos</h3>
+    {% if rol == 'ADMIN' or rol == 'TECNICO' %}
+    <a href="{% url 'repuesto_crear' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Nuevo Repuesto</a>
+    {% endif %}
+</div>
+
+<form method="get" class="card card-body border-0 shadow-sm mb-3">
+    <div class="input-group">
+        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Buscar por código SKU, nombre o categoría...">
+        <button class="btn btn-dark" type="submit">Buscar</button>
+    </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>SKU</th>
+                    <th>Nombre</th>
+                    <th>Categoría</th>
+                    <th>Stock</th>
+                    <th>Precio Unitario</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in page_obj %}
+                <tr>
+                    <td><code>{{ r.codigo }}</code></td>
+                    <td class="fw-semibold">{{ r.nombre }}</td>
+                    <td>{{ r.categoria }}</td>
+                    <td>
+                        <span class="badge {% if r.stock <= 3 %}bg-danger{% else %}bg-success{% endif %}">{{ r.stock }} unid.</span>
+                    </td>
+                    <td>${{ r.precio_unitario }}</td>
+                    <td>
+                        {% if rol == 'ADMIN' or rol == 'TECNICO' %}
+                        <a href="{% url 'repuesto_editar' r.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
+                        {% endif %}
+                        {% if rol == 'ADMIN' %}
+                        <a href="{% url 'repuesto_eliminar' r.pk %}" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center py-3 text-muted">No hay repuestos registrados.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

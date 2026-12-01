@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Seguimiento OT #{{ orden.id }} - TallerPro{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow border-0 rounded-4">
+            <div class="card-header bg-dark text-white text-center py-3 rounded-top-4">
+                <h5 class="mb-0">TallerPro - Consulta de Estado de Vehículo</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="fs-5 fw-bold">Orden #{{ orden.id }}</span>
+                    <span class="badge bg-primary fs-6">{{ orden.get_estado_display }}</span>
+                </div>
+                <p class="mb-1"><strong>Vehículo:</strong> {{ orden.vehiculo.marca }} {{ orden.vehiculo.modelo }} ({{ orden.vehiculo.patente }})</p>
+                <p class="mb-1"><strong>Fecha Ingreso:</strong> {{ orden.fecha_ingreso|date:"d/m/Y H:i" }}</p>
+                <p class="mb-3"><strong>Última Actualización:</strong> {{ orden.fecha_actualizacion|date:"d/m/Y H:i" }}</p>
+                <hr>
+                <h6>Motivo Reportado:</h6>
+                <p class="text-muted">{{ orden.motivo_ingreso }}</p>
+                <h6>Avance / Diagnóstico Técnico:</h6>
+                <p class="bg-light p-3 rounded">{{ orden.diagnostico|default:"Vehículo en cola de revisión técnica." }}</p>
+                <div class="alert alert-info mb-0 text-center">
+                    <strong>Total Estimado / Final:</strong> ${{ orden.total_general }} CLP
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

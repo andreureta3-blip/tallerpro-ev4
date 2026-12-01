@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Reportes - TallerPro{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h3 class="fw-bold mb-0">Reporte de Órdenes e Ingresos</h3>
+        <p class="text-muted mb-0">Filtra por estado o fechas y exporta directamente a CSV (Excel)</p>
+    </div>
+    <a href="?estado={{ estado }}&fecha_inicio={{ fecha_inicio }}&fecha_fin={{ fecha_fin }}&export=csv" class="btn btn-success">
+        <i class="bi bi-file-earmark-excel me-1"></i>Exportar a CSV
+    </a>
+</div>
+
+<form method="get" class="card card-body border-0 shadow-sm mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">Estado</label>
+            <select name="estado" class="form-select">
+                <option value="">Todos</option>
+                {% for val, label in estados %}
+                <option value="{{ val }}" {% if estado == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">Desde</label>
+            <input type="date" name="fecha_inicio" value="{{ fecha_inicio }}" class="form-control">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">Hasta</label>
+            <input type="date" name="fecha_fin" value="{{ fecha_fin }}" class="form-control">
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-dark w-100">Generar Vista Previa</button>
+        </div>
+    </div>
+</form>
+
+<div class="alert alert-primary d-flex justify-content-between align-items-center">
+    <span><strong>Registros encontrados:</strong> {{ ordenes|length }}</span>
+    <span class="fs-5 fw-bold">Total Acumulado: ${{ total_recaudado }} CLP</span>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-striped align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>OT</th>
+                    <th>Fecha</th>
+                    <th>Patente</th>
+                    <th>Cliente</th>
+                    <th>Estado</th>
+                    <th>Mano Obra</th>
+                    <th>Repuestos</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for o in ordenes %}
+                <tr>
+                    <td>#{{ o.id }}</td>
+                    <td>{{ o.fecha_ingreso|date:"d/m/Y" }}</td>
+                    <td>{{ o.vehiculo.patente }}</td>
+                    <td>{{ o.vehiculo.cliente.nombre_completo }}</td>
+                    <td>{{ o.get_estado_display }}</td>
+                    <td>${{ o.costo_mano_obra }}</td>
+                    <td>${{ o.total_repuestos }}</td>
+                    <td class="fw-bold">${{ o.total_general }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8" class="text-center py-3 text-muted">Sin resultados para el filtro seleccionado.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

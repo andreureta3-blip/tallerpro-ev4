@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Vehículos - TallerPro{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0">Vehículos</h3>
+    {% if rol == 'ADMIN' or rol == 'RECEPCION' %}
+    <a href="{% url 'vehiculo_crear' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Registrar Vehículo</a>
+    {% endif %}
+</div>
+
+<form method="get" class="card card-body border-0 shadow-sm mb-3">
+    <div class="row g-2">
+        <div class="col-md-6">
+            <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Buscar por patente, marca, modelo o dueño...">
+        </div>
+        <div class="col-md-4">
+            <select name="tipo" class="form-select">
+                <option value="">-- Todos los tipos --</option>
+                {% for val, label in tipos %}
+                <option value="{{ val }}" {% if tipo == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-dark w-100" type="submit">Filtrar</button>
+        </div>
+    </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Patente</th>
+                    <th>Marca / Modelo</th>
+                    <th>Año</th>
+                    <th>Tipo</th>
+                    <th>Kilometraje</th>
+                    <th>Propietario</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for v in page_obj %}
+                <tr>
+                    <td><span class="badge bg-dark fs-6">{{ v.patente }}</span></td>
+                    <td>{{ v.marca }} {{ v.modelo }}</td>
+                    <td>{{ v.anio }}</td>
+                    <td>{{ v.get_tipo_display }}</td>
+                    <td>{{ v.kilometraje }} km</td>
+                    <td>{{ v.cliente.nombre_completo }}</td>
+                    <td>
+                        {% if rol == 'ADMIN' or rol == 'RECEPCION' %}
+                        <a href="{% url 'vehiculo_editar' v.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
+                        {% endif %}
+                        {% if rol == 'ADMIN' %}
+                        <a href="{% url 'vehiculo_eliminar' v.pk %}" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="text-center py-3 text-muted">No hay vehículos registrados.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% block title %}Orden #{{ orden.id }} - TallerPro{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h3 class="fw-bold mb-0">Orden de Servicio #{{ orden.id }} <span class="badge bg-dark">{{ orden.vehiculo.patente }}</span></h3>
+        <small class="text-muted">Ingresada el {{ orden.fecha_ingreso|date:"d/m/Y H:i" }}</small>
+    </div>
+    <div>
+        <a href="{% url 'orden_editar' orden.pk %}" class="btn btn-outline-primary btn-sm">Editar Orden Completa</a>
+        <a href="{% url 'orden_lista' %}" class="btn btn-outline-secondary btn-sm">Volver</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-muted">CLIENTE Y VEHÍCULO</h6>
+                        <p class="mb-1"><strong>Cliente:</strong> {{ orden.vehiculo.cliente.nombre_completo }} ({{ orden.vehiculo.cliente.rut }})</p>
+                        <p class="mb-1"><strong>Teléfono:</strong> {{ orden.vehiculo.cliente.telefono }}</p>
+                        <p class="mb-0"><strong>Vehículo:</strong> {{ orden.vehiculo.marca }} {{ orden.vehiculo.modelo }} ({{ orden.vehiculo.anio }}) - {{ orden.vehiculo.kilometraje }} km</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted">ESTADO Y ASIGNACIÓN</h6>
+                        <p class="mb-1"><strong>Estado actual:</strong> <span class="badge bg-info text-dark fs-6">{{ orden.get_estado_display }}</span></p>
+                        <p class="mb-1"><strong>Prioridad:</strong> {{ orden.get_prioridad_display }}</p>
+                        <p class="mb-0"><strong>Técnico:</strong> {{ orden.tecnico_asignado.get_full_name|default:"Sin asignar" }}</p>
+                    </div>
+                </div>
+                <hr>
+                <h6>Motivo de Ingreso</h6>
+                <p class="bg-light p-2 rounded">{{ orden.motivo_ingreso }}</p>
+                <h6>Diagnóstico Técnico</h6>
+                <p class="bg-light p-2 rounded">{{ orden.diagnostico|default:"Aún sin diagnóstico registrado." }}</p>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-white fw-bold">Actualizar Estado del Proceso</div>
+            <div class="card-body">
+                <form method="post" action="{% url 'orden_cambiar_estado' orden.pk %}">
+                    {% csrf_token %}
+                    <div class="row g-2">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Nuevo Estado</label>
+                            <select name="estado" class="form-select">
+                                {% for val, label in estados %}
+                                <option value="{{ val }}" {% if orden.estado == val %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label small fw-semibold">Actualizar Diagnóstico (Obligatorio para finalizar)</label>
+                            <input type="text" name="diagnostico" value="{{ orden.diagnostico }}" class="form-control" placeholder="Detalle del trabajo realizado...">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success btn-sm mt-3">Guardar Nuevo Estado</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-bold">Repuestos Utilizados y Resumen de Costos</div>
+            <div class="card-body">
+                {% if rol == 'ADMIN' or rol == 'TECNICO' %}
+                <form method="post" class="row g-2 mb-3">
+                    {% csrf_token %}
+                    <div class="col-md-7">{{ form_repuesto.repuesto }}</div>
+                    <div class="col-md-2">{{ form_repuesto.cantidad }}</div>
+                    <div class="col-md-3">
+                        <button type="submit" name="agregar_repuesto" class="btn btn-dark w-100">Agregar</button>
+                    </div>
+                </form>
+                {% endif %}
+
+                <table class="table table-sm table-bordered">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Repuesto</th>
+                            <th>Cant.</th>
+                            <th>Precio Unit.</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for d in orden.detalles.all %}
+                        <tr>
+                            <td>{{ d.repuesto.nombre }}</td>
+                            <td>{{ d.cantidad }}</td>
+                            <td>${{ d.precio_aplicado }}</td>
+                            <td>${{ d.subtotal }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted">Sin repuestos cargados.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr><th colspan="3" class="text-end">Mano de Obra:</th><th>${{ orden.costo_mano_obra }}</th></tr>
+                        <tr class="table-primary"><th colspan="3" class="text-end">TOTAL ORDEN:</th><th>${{ orden.total_general }}</th></tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <h6 class="fw-bold"><i class="bi bi-qr-code me-1"></i>Seguimiento Cliente (QR)</h6>
+            <p class="small text-muted">Escanea para consultar el estado en línea sin iniciar sesión.</p>
+            <div class="my-2">
+                <img src="data:image/png;base64,{{ qr_base64 }}" alt="QR Orden" class="img-fluid border p-2 rounded">
+            </div>
+            <a href="{% url 'seguimiento_publico' orden.pk %}" target="_blank" class="btn btn-outline-dark btn-sm mt-2">Abrir Vista Pública</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

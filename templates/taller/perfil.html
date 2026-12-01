@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Mi Perfil - TallerPro{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-3">Gestión de Perfil de Usuario</h3>
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-bold">Datos Personales y Rol Asignado</div>
+            <div class="card-body">
+                <div class="alert alert-info py-2">
+                    <strong>Usuario:</strong> {{ user.username }} | <strong>Rol:</strong> {{ perfil.get_rol_display }}
+                </div>
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form_perfil.as_p }}
+                    <button type="submit" name="guardar_perfil" class="btn btn-primary">Guardar Cambios</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-bold">Cambiar Contraseña</div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form_pass.as_p }}
+                    <button type="submit" name="cambiar_password" class="btn btn-warning">Actualizar Contraseña</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
