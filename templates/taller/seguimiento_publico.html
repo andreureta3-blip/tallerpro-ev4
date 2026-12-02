@@ -1,30 +1,103 @@
-{% extends 'base.html' %}
-{% block title %}Seguimiento OT #{{ orden.id }} - TallerPro{% endblock %}
-{% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card shadow border-0 rounded-4">
-            <div class="card-header bg-dark text-white text-center py-3 rounded-top-4">
-                <h5 class="mb-0">TallerPro - Consulta de Estado de Vehículo</h5>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seguimiento Orden #{{ orden.id }} | TallerPro</title>
+    <link href="https://jsdelivr.net" rel="stylesheet">
+    <link rel="stylesheet" href="https://jsdelivr.net">
+    <style>
+        body {
+            background-color: #f1f5f9;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        }
+        .header-brand {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #ffffff;
+        }
+        .card-tracking {
+            border: none;
+            border-radius: 14px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar header-brand py-3 shadow-sm">
+    <div class="container">
+        <span class="navbar-brand text-white fw-bold d-flex align-items-center gap-2 mb-0">
+            <i class="bi bi-wrench-adjustable-circle-fill text-info fs-4"></i>
+            TallerPro — Seguimiento en Línea
+        </span>
+        <span class="badge bg-info text-dark">Vista Pública Cliente</span>
+    </div>
+</nav>
+
+<div class="container my-5" style="max-width: 760px;">
+    <div class="card card-tracking overflow-hidden">
+        <div class="card-header bg-white border-bottom p-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <span class="text-muted small text-uppercase fw-semibold">Orden de Servicio</span>
+                <h3 class="fw-bold mb-0 text-dark">#{{ orden.id }} — Patente <span class="badge bg-dark">{{ orden.vehiculo.patente }}</span></h3>
             </div>
-            <div class="card-body p-4">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span class="fs-5 fw-bold">Orden #{{ orden.id }}</span>
-                    <span class="badge bg-primary fs-6">{{ orden.get_estado_display }}</span>
+            <div class="text-end">
+                <span class="d-block text-muted small">Estado Actual</span>
+                <span class="badge bg-primary fs-6 px-3 py-2">{{ orden.get_estado_display }}</span>
+            </div>
+        </div>
+
+        <div class="card-body p-4">
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <div class="p-3 bg-light rounded-3 h-100">
+                        <h6 class="text-uppercase text-muted small fw-bold mb-2">
+                            <i class="bi bi-car-front-fill me-1"></i> Datos del Vehículo
+                        </h6>
+                        <p class="mb-1 fw-semibold text-dark">{{ orden.vehiculo.marca }} {{ orden.vehiculo.modelo }} ({{ orden.vehiculo.anio }})</p>
+                        <p class="mb-0 text-muted small">Patente: {{ orden.vehiculo.patente }}</p>
+                    </div>
                 </div>
-                <p class="mb-1"><strong>Vehículo:</strong> {{ orden.vehiculo.marca }} {{ orden.vehiculo.modelo }} ({{ orden.vehiculo.patente }})</p>
-                <p class="mb-1"><strong>Fecha Ingreso:</strong> {{ orden.fecha_ingreso|date:"d/m/Y H:i" }}</p>
-                <p class="mb-3"><strong>Última Actualización:</strong> {{ orden.fecha_actualizacion|date:"d/m/Y H:i" }}</p>
-                <hr>
-                <h6>Motivo Reportado:</h6>
-                <p class="text-muted">{{ orden.motivo_ingreso }}</p>
-                <h6>Avance / Diagnóstico Técnico:</h6>
-                <p class="bg-light p-3 rounded">{{ orden.diagnostico|default:"Vehículo en cola de revisión técnica." }}</p>
-                <div class="alert alert-info mb-0 text-center">
-                    <strong>Total Estimado / Final:</strong> ${{ orden.total_general }} CLP
+                <div class="col-md-6">
+                    <div class="p-3 bg-light rounded-3 h-100">
+                        <h6 class="text-uppercase text-muted small fw-bold mb-2">
+                            <i class="bi bi-person-fill me-1"></i> Titular / Cliente
+                        </h6>
+                        <p class="mb-1 fw-semibold text-dark">{{ orden.vehiculo.cliente.nombre_completo }}</p>
+                        <p class="mb-0 text-muted small">Ingreso: {{ orden.fecha_ingreso|date:"d/m/Y H:i" }}</p>
+                    </div>
                 </div>
             </div>
+
+            <div class="mb-4">
+                <h6 class="text-uppercase text-muted small fw-bold mb-2">Motivo de Ingreso</h6>
+                <div class="p-3 border rounded-3 bg-white">
+                    {{ orden.motivo_ingreso }}
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <h6 class="text-uppercase text-muted small fw-bold mb-2">Diagnóstico Técnico</h6>
+                <div class="p-3 border rounded-3 bg-white">
+                    {% if orden.diagnostico %}
+                        {{ orden.diagnostico }}
+                    {% else %}
+                        <span class="text-muted fst-italic">Vehículo en proceso de revisión técnica.</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="alert alert-light border d-flex justify-content-between align-items-center mb-0">
+                <span class="fw-semibold text-secondary">Total Estimado / Servicio:</span>
+                <span class="fs-5 fw-bold text-dark">${{ orden.total_general }}</span>
+            </div>
+        </div>
+
+        <div class="card-footer bg-light text-center py-3 text-muted small">
+            Consulta generada automáticamente por <strong>TallerPro</strong> • No requiere inicio de sesión
         </div>
     </div>
 </div>
-{% endblock %}
+
+</body>
+</html>
